@@ -191,5 +191,10 @@
     "color": "yellow",
     "category": "parking",
     "hint": "Pas d arceaux à velo"
+  },
+  "cf3078ef-9596-4bd2-8412-e5fb20390129": {
+    "color": "orange",
+    "category": "infrastructure",
+    "hint": "rochers déplacés pour passer vélo plus facile"
   }
 }
