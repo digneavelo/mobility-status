@@ -684,6 +684,24 @@
         "color": "yellow",
         "category": "parking"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1988943,
+          44.0785842
+        ]
+      },
+      "properties": {
+        "id": "cf3078ef-9596-4bd2-8412-e5fb20390129",
+        "sequence_title": "rochers déplacés pour passer vélo plus facile",
+        "image_url": "https://panoramax.openstreetmap.fr/derivates/cf/30/78/ef/9596-4bd2-8412-e5fb20390129/sd.jpg",
+        "user": "db4a393b-e706-473f-8cc3-ac003e579936",
+        "color": "orange",
+        "category": "infrastructure"
+      }
     }
   ]
 }
