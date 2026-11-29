@@ -8,8 +8,11 @@ import requests
 # Configuration
 # ─────────────────────────────────────────────
 API_BASE = "https://panoramax.openstreetmap.fr/api"
-# USER_UUID = "6bde391d-7dd7-4811-9276-d6bb39c1aa3c"  # digneavelo
-USER_UUID = "c20350b4-0f74-40e4-bd40-f89ab8f8c5f6"    # lyse
+USER_UUIDS = [
+    "6bde391d-7dd7-4811-9276-d6bb39c1aa3c",  # dav
+    "c20350b4-0f74-40e4-bd40-f89ab8f8c5f6",  # lm
+    "db4a393b-e706-473f-8cc3-ac003e579936",  # pa
+]
 OUTPUT_GEOJSON = "data.geojson"
 ANNOTATIONS_FILE = "annotations.json"
 
@@ -21,7 +24,6 @@ VALID_COLORS = {"green", "yellow", "orange", "red", "purple", "pink"}
 #  only needed if your sequences are private).
 JWT_TOKEN = os.environ.get("PANORAMAX_JWT", "")
 HEADERS = {"Authorization": f"Bearer {JWT_TOKEN}"} if JWT_TOKEN else {}
-
 
 # ─────────────────────────────────────────────
 # Manual annotations (color and category per photo)
@@ -51,17 +53,16 @@ def load_annotations():
         }
     return annotations
 
-
 # ─────────────────────────────────────────────
 # Step 1: Fetch the list of sequences
 # ─────────────────────────────────────────────
-def get_user_sequences():
+def get_user_sequences(user_uuid):
     """
     Fetches all sequences from /api/users/<uuid>/collection.
-    Returns a list of dicts {url, title}.
+    Returns a list of dicts {url, title, user}.
     """
     sequences = []
-    url = f"{API_BASE}/users/{USER_UUID}/collection?limit=100"
+    url = f"{API_BASE}/users/{user_uuid}/collection?limit=100"
 
     page = 1
     while url:
@@ -72,7 +73,11 @@ def get_user_sequences():
 
         for link in data.get("links", []):
             if link.get("rel") == "child":
-                sequences.append({"url": link["href"], "title": None})
+                sequences.append({
+                    "url": link["href"],
+                    "title": None,
+                    "user": user_uuid,
+                })
 
         # Pagination
         url = None
@@ -85,7 +90,6 @@ def get_user_sequences():
 
     return sequences
 
-
 # ─────────────────────────────────────────────
 # Step 2: Fetch the title of a sequence
 # ─────────────────────────────────────────────
@@ -97,7 +101,6 @@ def get_sequence_title(seq_url):
     if resp.status_code == 200:
         return resp.json().get("title")
     return None
-
 
 # ─────────────────────────────────────────────
 # Step 3: Fetch all photos of a sequence
@@ -125,16 +128,22 @@ def get_sequence_photos(seq_url):
 
     return photos
 
-
 # ─────────────────────────────────────────────
 # Step 4: Extract photo information
 # ─────────────────────────────────────────────
-def extract_photo_feature(feature, sequence_title, annotations):
+def extract_photo_feature(feature, sequence_title, user_uuid, annotations):
     """
-    Extracts the location, sequence name, photo URL and manual
+    Extracts the location, sequence name, photo URL, user UUID and manual
     annotations (color, category) as a GeoJSON Feature.
+    Returns None if the photo has no 'color' AND 'category' annotations.
     """
     pic_id = feature["id"]
+
+    # Skip photos without complete annotations
+    annotation = annotations.get(pic_id, {})
+    if annotation.get("color") is None or annotation.get("category") is None:
+        return None
+
     geom = feature.get("geometry", {})
     coords = geom.get("coordinates", [None, None])
 
@@ -154,11 +163,10 @@ def extract_photo_feature(feature, sequence_title, annotations):
         "id": pic_id,
         "sequence_title": sequence_title,
         "image_url": image_url,
+        "user": user_uuid,
+        "color": annotation["color"],
+        "category": annotation["category"],
     }
-
-    annotation = annotations.get(pic_id, {})
-    props["color"] = annotation.get("color")
-    props["category"] = annotation.get("category")
 
     return {
         "type": "Feature",
@@ -169,7 +177,6 @@ def extract_photo_feature(feature, sequence_title, annotations):
         "properties": props,
     }
 
-
 # ─────────────────────────────────────────────
 # Main
 # ─────────────────────────────────────────────
@@ -179,8 +186,13 @@ def main():
     annotations = load_annotations()
     print(f"   🎨 {len(annotations)} annotations loaded\n")
 
-    sequences = get_user_sequences()
-    print(f"   📁 {len(sequences)} sequences found\n")
+    # Fetch sequences for all users
+    sequences = []
+    for user_uuid in USER_UUIDS:
+        print(f"👤 User {user_uuid}...")
+        user_sequences = get_user_sequences(user_uuid)
+        print(f"   📁 {len(user_sequences)} sequences found\n")
+        sequences.extend(user_sequences)
 
     features = []
     for i, seq in enumerate(sequences):
@@ -193,7 +205,9 @@ def main():
         # Sequence photos
         photos = get_sequence_photos(seq["url"])
         for feature in photos:
-            photo_feature = extract_photo_feature(feature, seq["title"], annotations)
+            photo_feature = extract_photo_feature(
+                feature, seq["title"], seq["user"], annotations
+            )
             if photo_feature:
                 features.append(photo_feature)
         print(f"     → {len(photos)} photos")
@@ -212,7 +226,6 @@ def main():
     print(f"💾 File saved: {OUTPUT_GEOJSON}")
 
     return 0 if features else 1
-
 
 if __name__ == "__main__":
     sys.exit(main())
