@@ -21,11 +21,12 @@ option checked).
 
 ## Manual annotations (color and category)
 
-The [`annotations.json`](annotations.json) file lets you add two pieces of
+The [`annotations.json`](annotations.json) file lets you add three pieces of
 information to each photo:
 
 - `color`: `green`, `yellow`, `orange`, `red`, `purple` or `pink`
 - `category`: `infrastructure`, `security`, `signs` or `parking`
+- `hint`: description exported as the `sequence_title` property in `data.geojson`
 
 Each key is the photo ID (the `id` property in `data.geojson`):
 
@@ -33,13 +34,14 @@ Each key is the photo ID (the `id` property in `data.geojson`):
 {
   "64dd33db-ebe2-4260-83a5-c063a5887727": {
     "color": "orange",
-    "category": "security"
+    "category": "security",
+    "hint": "Short description of the photo"
   }
 }
 ```
 
-These annotations are merged into `data.geojson` (`color` and `category`
-properties) on every run of the script. To add or change an annotation, edit
+These annotations are merged into `data.geojson` (`color`, `category` and
+`sequence_title` properties) on every run of the script. To add or change an annotation, edit
 `annotations.json` and commit — the next workflow run (or a manual run) will
 update the GeoJSON file.
 

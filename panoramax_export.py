@@ -26,14 +26,18 @@ JWT_TOKEN = os.environ.get("PANORAMAX_JWT", "")
 HEADERS = {"Authorization": f"Bearer {JWT_TOKEN}"} if JWT_TOKEN else {}
 
 # ─────────────────────────────────────────────
-# Manual annotations (color and category per photo)
+# Manual annotations per photo
 # ─────────────────────────────────────────────
 def load_annotations():
     """
     Loads manual annotations from annotations.json.
-    Expected format:
+        Expected format:
     {
-      "<photo_id>": {"color": "orange", "category": "security"},
+            "<photo_id>": {
+                "color": "orange",
+                "category": "security",
+                "hint": "Short description of the photo"
+            },
       ...
     }
     Returns an empty dict if the file does not exist.
@@ -50,6 +54,7 @@ def load_annotations():
         annotations[pic_id] = {
             "color": color if color in VALID_COLORS else None,
             "category": category if category in VALID_CATEGORIES else None,
+            "hint": props.get("hint"),
         }
     return annotations
 
@@ -75,7 +80,6 @@ def get_user_sequences(user_uuid):
             if link.get("rel") == "child":
                 sequences.append({
                     "url": link["href"],
-                    "title": None,
                     "user": user_uuid,
                 })
 
@@ -91,19 +95,7 @@ def get_user_sequences(user_uuid):
     return sequences
 
 # ─────────────────────────────────────────────
-# Step 2: Fetch the title of a sequence
-# ─────────────────────────────────────────────
-def get_sequence_title(seq_url):
-    """
-    Fetches the title of a sequence.
-    """
-    resp = requests.get(seq_url, headers=HEADERS)
-    if resp.status_code == 200:
-        return resp.json().get("title")
-    return None
-
-# ─────────────────────────────────────────────
-# Step 3: Fetch all photos of a sequence
+# Step 2: Fetch all photos of a sequence
 # ─────────────────────────────────────────────
 def get_sequence_photos(seq_url):
     """
@@ -129,9 +121,9 @@ def get_sequence_photos(seq_url):
     return photos
 
 # ─────────────────────────────────────────────
-# Step 4: Extract photo information
+# Step 3: Extract photo information
 # ─────────────────────────────────────────────
-def extract_photo_feature(feature, sequence_title, user_uuid, annotations):
+def extract_photo_feature(feature, user_uuid, annotations):
     """
     Extracts the location, sequence name, photo URL, user UUID and manual
     annotations (color, category) as a GeoJSON Feature.
@@ -161,7 +153,7 @@ def extract_photo_feature(feature, sequence_title, user_uuid, annotations):
 
     props = {
         "id": pic_id,
-        "sequence_title": sequence_title,
+        "sequence_title": annotation["hint"],
         "image_url": image_url,
         "user": user_uuid,
         "color": annotation["color"],
@@ -198,15 +190,11 @@ def main():
     for i, seq in enumerate(sequences):
         print(f"  📸 Sequence {i+1}/{len(sequences)}...")
 
-        # Sequence title
-        seq["title"] = get_sequence_title(seq["url"])
-        print(f"     → {seq['title']}")
-
         # Sequence photos
         photos = get_sequence_photos(seq["url"])
         for feature in photos:
             photo_feature = extract_photo_feature(
-                feature, seq["title"], seq["user"], annotations
+                feature, seq["user"], annotations
             )
             if photo_feature:
                 features.append(photo_feature)
