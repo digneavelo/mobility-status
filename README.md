@@ -51,3 +51,13 @@ In uMap, these values can be used with the layer's **conditional style rules**:
 - marker **pictogram** based on the `category` property
   (infrastructure → road icon, security → warning sign icon,
   parking → parking icon).
+
+## Curation issues
+
+When the daily export finds a photo missing a `color` or a `category`,
+[curation.py](curation.py) opens a GitHub issue labeled
+[`curation`](https://github.com/digneavelo/mobility-status/issues?q=label%3Acuration)
+with the photo ID, its title, its location and a link to the picture.
+
+Once you fill in the annotation and commit, the issue is closed automatically
+on the next workflow run.
