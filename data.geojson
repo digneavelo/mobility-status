@@ -738,6 +738,24 @@
         "color": "orange",
         "category": "infrastructure"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.203888889,
+          44.077213889
+        ]
+      },
+      "properties": {
+        "id": "2e37aa76-a05f-4b46-95e8-5fde8ecf0907",
+        "sequence_title": "On pourrait revoir l'utilité de ces barrières ...",
+        "image_url": "https://panoramax.openstreetmap.fr/derivates/2e/37/aa/76/a05f-4b46-95e8-5fde8ecf0907/sd.jpg",
+        "user": "0f16f9f6-4260-4656-805a-a7c7bcb1fbbd",
+        "color": "orange",
+        "category": "infrastructure"
+      }
     }
   ]
 }
