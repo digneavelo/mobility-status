@@ -1,0 +1,30 @@
+name: Notify on new issue
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send email notification
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_HOST }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "[${{ github.repository }}] New issue #${{ github.event.issue.number }}: ${{ github.event.issue.title }}"
+          body: |
+            A new issue was opened by ${{ github.event.issue.user.login }}.
+
+            Title: ${{ github.event.issue.title }}
+            Labels: ${{ join(github.event.issue.labels.*.name, ', ') }}
+            URL: ${{ github.event.issue.html_url }}
+
+            ${{ github.event.issue.body }}
+          from: ${{ secrets.SMTP_USERNAME }}
+          to: ${{ secrets.NOTIFY_EMAIL }}
