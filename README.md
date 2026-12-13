@@ -34,9 +34,9 @@ Each key under `photos` is the photo ID (the `id` property in `data.geojson`):
 {
   "photos": {
     "64dd33db-ebe2-4260-83a5-c063a5887727": {
-      "color": "orange",
+      "title": "Short description of the photo",
       "category": "security",
-      "title": "Short description of the photo"
+      "color": "orange"
     }
   },
   "ignored": ["2b6d58c3-caed-4bea-acab-d706cd6be56b"]
