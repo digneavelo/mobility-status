@@ -54,13 +54,17 @@ def load_annotations():
     Loads manual annotations from curated.json.
         Expected format:
     {
+        "photos": {
             "<photo_id>": {
                 "color": "orange",
                 "category": "security",
                 "title": "Short description of the photo"
             },
-      ...
+            ...
+        },
+        "ignored": ["<photo_id>", ...]
     }
+    Only the "photos" node is used here; "ignored" IDs are skipped.
     Returns an empty dict if the file does not exist.
     """
     if not os.path.exists(ANNOTATIONS_FILE):
@@ -69,7 +73,7 @@ def load_annotations():
         data = json.load(f)
 
     annotations = {}
-    for pic_id, props in data.items():
+    for pic_id, props in data.get("photos", {}).items():
         color = props.get("color")
         category = props.get("category")
         annotations[pic_id] = {

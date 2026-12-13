@@ -28,15 +28,18 @@ information to each photo:
 - `category`: `infrastructure`, `security`, `signs` or `parking`
 - `title`: description exported as the `sequence_title` property in `data.geojson`
 
-Each key is the photo ID (the `id` property in `data.geojson`):
+Each key under `photos` is the photo ID (the `id` property in `data.geojson`):
 
 ```json
 {
-  "64dd33db-ebe2-4260-83a5-c063a5887727": {
-    "color": "orange",
-    "category": "security",
-    "title": "Short description of the photo"
-  }
+  "photos": {
+    "64dd33db-ebe2-4260-83a5-c063a5887727": {
+      "color": "orange",
+      "category": "security",
+      "title": "Short description of the photo"
+    }
+  },
+  "ignored": ["2b6d58c3-caed-4bea-acab-d706cd6be56b"]
 }
 ```
 
@@ -44,6 +47,10 @@ These annotations are merged into `data.geojson` (`color`, `category` and
 `sequence_title` properties) on every run of the script. To add or change an annotation, edit
 `curated.json` and commit — the next workflow run (or a manual run) will
 update the GeoJSON file.
+
+To exclude a photo from the map without classifying it (e.g. an off-topic
+picture), add its ID to the `ignored` list — it will not appear in
+`data.geojson` and its curation issue (if any) is closed automatically.
 
 In uMap, these values can be used with the layer's **conditional style rules**:
 
@@ -54,11 +61,11 @@ In uMap, these values can be used with the layer's **conditional style rules**:
 
 ## Curation issues
 
-When a new photo is uploaded to Panoramax and its ID is not yet in
-`curated.json`, [curation.py](curation.py) opens a GitHub issue labeled
+When a new photo is uploaded to Panoramax and its ID is neither under
+`photos` nor in `ignored` in `curated.json`, [curation.py](curation.py) opens a GitHub issue labeled
 [`curation`](https://github.com/digneavelo/mobility-status/issues?q=label%3Acuration)
 with the photo ID, a link to the photo on Panoramax and a link to its
 location on OpenStreetMap, so you can classify it.
 
-Once you add the photo ID to `curated.json` and commit, the issue is closed
-automatically on the next workflow run.
+Once you add the photo ID under `photos` (or in `ignored`) in `curated.json`
+and commit, the issue is closed automatically on the next workflow run.

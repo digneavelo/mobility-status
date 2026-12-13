@@ -5,7 +5,8 @@ Fetches every photo from Panoramax for the configured users and compares
 the photo IDs with curated.json:
 - opens a GitHub issue (label "curation") for each photo not yet curated,
   with links to the photo on Panoramax and its location on OpenStreetMap;
-- closes the issue once the photo ID appears in curated.json.
+- closes the issue once the photo ID appears under "photos" in curated.json
+  or is listed in its "ignored" array.
 
 Designed to run inside the GitHub Actions workflow (uses the `gh` CLI).
 """
@@ -32,13 +33,16 @@ def gh(*args, check=True):
     return result.stdout
 
 
-def load_curated_ids(path):
-    """Returns the set of photo IDs present in curated.json."""
+def load_curated_file(path):
+    """Returns (curated_ids, ignored_ids) from curated.json."""
     try:
         with open(path, encoding="utf-8") as f:
-            return set(json.load(f).keys())
+            data = json.load(f)
     except FileNotFoundError:
-        return set()
+        return set(), set()
+    curated = set(data.get("photos", {}).keys())
+    ignored = set(data.get("ignored", []))
+    return curated, ignored
 
 
 def fetch_all_photos():
@@ -84,39 +88,44 @@ def create_issue(pic_id, lon, lat):
 **Photo:** https://panoramax.openstreetmap.fr/#pic={pic_id}
 **Location:** https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=17/{lat}/{lon}
 
-To curate it, add an entry for this ID in
+To curate it, add an entry for this ID under `photos` in
 [curated.json](https://github.com/{REPO}/blob/main/curated.json)
 with a `color`, a `category` (and optionally a `title`), then commit.
-This issue will be closed automatically on the next workflow run.
+If the photo should be skipped instead, add its ID to the `ignored` list.
+Either way, this issue will be closed automatically on the next workflow run.
 """
     gh("issue", "create", "--title", title, "--label", LABEL, "--body", body)
     print(f"  Issue created for {pic_id}: {title}")
 
 
-def close_issue(pic_id, issue_number):
+def close_issue(pic_id, issue_number, ignored=False):
+    reason = ("has been added to the `ignored` list"
+              if ignored else "has been curated in `curated.json`")
     gh("issue", "close", str(issue_number),
-       "--comment", f"Photo `{pic_id}` has been added to `curated.json`. Closing.")
+       "--comment", f"Photo `{pic_id}` {reason}. Closing.")
     print(f"  Issue #{issue_number} closed for {pic_id}")
 
 
 def main():
     ensure_label()
-    curated = load_curated_ids(CURATED_FILE)
+    curated, ignored = load_curated_file(CURATED_FILE)
+    handled = curated | ignored
     photos = fetch_all_photos()
     tracked = get_tracked_issues()
     print(f"{len(photos)} photos on Panoramax, "
-          f"{len(curated)} curated, {len(tracked)} open curation issues")
+          f"{len(curated)} curated, {len(ignored)} ignored, "
+          f"{len(tracked)} open curation issues")
 
     created, closed = 0, 0
     for pic_id, (lon, lat) in photos.items():
         issue_number = tracked.pop(pic_id, None)  # None if no open issue yet
 
-        if pic_id not in curated:
+        if pic_id not in handled:
             if issue_number is None:
                 create_issue(pic_id, lon, lat)
                 created += 1
         elif issue_number is not None:
-            close_issue(pic_id, issue_number)
+            close_issue(pic_id, issue_number, ignored=pic_id in ignored)
             closed += 1
 
     # Close issues whose photo no longer exists on Panoramax
