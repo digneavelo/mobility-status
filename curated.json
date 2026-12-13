@@ -204,7 +204,12 @@
       "title": "Mauvaise signalitique au sol",
       "category": "signs",
       "color": "yellow"
+    },
+    "2e37aa76-a05f-4b46-95e8-5fde8ecf0907": {
+      "title": "On pourrait revoir l'utilité de ces barrières ...",
+      "category": "infrastructure",
+      "color": "orange"
     }
   },
-  "ignored": ["4341cf4c-eac4-4ad7-9863-fb7a1195b9bb", "2b6d58c3-caed-4bea-acab-d706cd6be56b"]
+  "ignored": ["4341cf4c-eac4-4ad7-9863-fb7a1195b9bb", "2b6d58c3-caed-4bea-acab-d706cd6be56b", "197e3f1f-a5f0-4481-a675-418254874146"]
 }
