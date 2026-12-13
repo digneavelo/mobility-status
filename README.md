@@ -21,12 +21,12 @@ option checked).
 
 ## Manual annotations (color and category)
 
-The [`annotations.json`](annotations.json) file lets you add three pieces of
+The [`curated.json`](curated.json) file lets you add three pieces of
 information to each photo:
 
 - `color`: `green`, `yellow`, `orange`, `red`, `purple` or `pink`
 - `category`: `infrastructure`, `security`, `signs` or `parking`
-- `hint`: description exported as the `sequence_title` property in `data.geojson`
+- `title`: description exported as the `sequence_title` property in `data.geojson`
 
 Each key is the photo ID (the `id` property in `data.geojson`):
 
@@ -35,14 +35,14 @@ Each key is the photo ID (the `id` property in `data.geojson`):
   "64dd33db-ebe2-4260-83a5-c063a5887727": {
     "color": "orange",
     "category": "security",
-    "hint": "Short description of the photo"
+    "title": "Short description of the photo"
   }
 }
 ```
 
 These annotations are merged into `data.geojson` (`color`, `category` and
 `sequence_title` properties) on every run of the script. To add or change an annotation, edit
-`annotations.json` and commit — the next workflow run (or a manual run) will
+`curated.json` and commit — the next workflow run (or a manual run) will
 update the GeoJSON file.
 
 In uMap, these values can be used with the layer's **conditional style rules**:
@@ -54,10 +54,11 @@ In uMap, these values can be used with the layer's **conditional style rules**:
 
 ## Curation issues
 
-When the daily export finds a photo missing a `color` or a `category`,
-[curation.py](curation.py) opens a GitHub issue labeled
+When a new photo is uploaded to Panoramax and its ID is not yet in
+`curated.json`, [curation.py](curation.py) opens a GitHub issue labeled
 [`curation`](https://github.com/digneavelo/mobility-status/issues?q=label%3Acuration)
-with the photo ID, its title, its location and a link to the picture.
+with the photo ID, a link to the photo on Panoramax and a link to its
+location on OpenStreetMap, so you can classify it.
 
-Once you fill in the annotation and commit, the issue is closed automatically
-on the next workflow run.
+Once you add the photo ID to `curated.json` and commit, the issue is closed
+automatically on the next workflow run.

@@ -35,7 +35,7 @@ def load_user_uuids():
 
 USER_UUIDS = load_user_uuids()
 OUTPUT_GEOJSON = "data.geojson"
-ANNOTATIONS_FILE = "annotations.json"
+ANNOTATIONS_FILE = "curated.json"
 
 VALID_CATEGORIES = {"infrastructure", "security", "signs", "parking"}
 VALID_COLORS = {"green", "yellow", "orange", "red", "purple", "pink"}
@@ -51,13 +51,13 @@ HEADERS = {"Authorization": f"Bearer {JWT_TOKEN}"} if JWT_TOKEN else {}
 # ─────────────────────────────────────────────
 def load_annotations():
     """
-    Loads manual annotations from annotations.json.
+    Loads manual annotations from curated.json.
         Expected format:
     {
             "<photo_id>": {
                 "color": "orange",
                 "category": "security",
-                "hint": "Short description of the photo"
+                "title": "Short description of the photo"
             },
       ...
     }
@@ -75,7 +75,7 @@ def load_annotations():
         annotations[pic_id] = {
             "color": color if color in VALID_COLORS else None,
             "category": category if category in VALID_CATEGORIES else None,
-            "hint": props.get("hint"),
+            "title": props.get("title"),
         }
     return annotations
 
@@ -174,7 +174,7 @@ def extract_photo_feature(feature, user_uuid, annotations):
 
     props = {
         "id": pic_id,
-        "sequence_title": annotation["hint"],
+        "sequence_title": annotation["title"],
         "image_url": image_url,
         "user": user_uuid,
         "color": annotation["color"],

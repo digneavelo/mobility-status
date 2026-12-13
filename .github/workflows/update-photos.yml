@@ -56,8 +56,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install dependencies
+        run: pip install requests
+
       - name: Check photos needing curation
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          PANORAMAX_JWT: ${{ secrets.PANORAMAX_JWT }}
+          UUID_USERS: ${{ vars.UUID_USERS }}
         run: python curation.py
