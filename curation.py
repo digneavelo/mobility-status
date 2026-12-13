@@ -75,8 +75,10 @@ def get_tracked_issues():
     tracked = {}
     for issue in json.loads(output):
         for line in issue["body"].splitlines():
-            if line.startswith("Photo ID: "):
-                tracked[line.split("Photo ID: ", 1)[1].strip()] = issue["number"]
+            # Tolerate markdown formatting, e.g. "**Photo ID:** <id>"
+            clean = line.strip().replace("**", "")
+            if clean.startswith("Photo ID: "):
+                tracked[clean.split("Photo ID: ", 1)[1].strip()] = issue["number"]
     return tracked
 
 
