@@ -194,7 +194,17 @@
       "title": "Rochers à déplacer pour faire passer les vélos plus facilement",
       "category": "infrastructure",
       "color": "orange"
+    },
+    "c21a5cac-2a2a-443e-8144-13669c15e14c": {
+      "title": "C'est vraiment pénible ces barrières pour passer à vélo et elles n'empêchent pas les scooters de passer",
+      "category": "infrastructure",
+      "color": "orange"
+    },
+    "264ce1d0-efd3-45c0-aa25-bae3d3278311": {
+      "title": "Mauvaise signalitique au sol",
+      "category": "signs",
+      "color": "yellow"
     }
   },
-  "ignored": []
+  "ignored": ["264ce1d0-efd3-45c0-aa25-bae3d3278311", "4341cf4c-eac4-4ad7-9863-fb7a1195b9bb"]
 }
