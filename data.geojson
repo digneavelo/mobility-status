@@ -6,6 +6,42 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
+          6.23077057,
+          44.09567763
+        ]
+      },
+      "properties": {
+        "id": "264ce1d0-efd3-45c0-aa25-bae3d3278311",
+        "sequence_title": "Mauvaise signalitique au sol",
+        "image_url": "https://panoramax.openstreetmap.fr/derivates/26/4c/e1/d0/efd3-45c0-aa25-bae3d3278311/sd.jpg",
+        "user": "6bde391d-7dd7-4811-9276-d6bb39c1aa3c",
+        "color": "yellow",
+        "category": "signs"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.22956231,
+          44.08945639
+        ]
+      },
+      "properties": {
+        "id": "c21a5cac-2a2a-443e-8144-13669c15e14c",
+        "sequence_title": "C'est vraiment pénible ces barrières pour passer à vélo et elles n'empêchent pas les scooters de passer",
+        "image_url": "https://panoramax.openstreetmap.fr/derivates/c2/1a/5c/ac/2a2a-443e-8144-13669c15e14c/sd.jpg",
+        "user": "6bde391d-7dd7-4811-9276-d6bb39c1aa3c",
+        "color": "orange",
+        "category": "infrastructure"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
           6.2026035,
           44.0831462
         ]
