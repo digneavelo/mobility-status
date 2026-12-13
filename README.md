@@ -4,9 +4,8 @@ Project aimed at creating a uMap of the cycling network in Digne-les-Bains.
 
 ## How it works
 
-Photos are uploaded to [Panoramax](https://panoramax.openstreetmap.fr/)
-("lyse" account), then automatically exported as GeoJSON
-(`data.geojson`) by [`panoramax_export.py`](panoramax_export.py).
+Photos are uploaded to [Panoramax](https://panoramax.openstreetmap.fr/), 
+then automatically exported as GeoJSON (`data.geojson`) by [`panoramax_export.py`](panoramax_export.py).
 
 A [GitHub Actions workflow](.github/workflows/update-photos.yml) regenerates
 the file every day at 4 AM (UTC) and commits it, so the URL below always
