@@ -8,11 +8,32 @@ import requests
 # Configuration
 # ─────────────────────────────────────────────
 API_BASE = "https://panoramax.openstreetmap.fr/api"
-USER_UUIDS = [
-    "6bde391d-7dd7-4811-9276-d6bb39c1aa3c",  # dav
-    "c20350b4-0f74-40e4-bd40-f89ab8f8c5f6",  # lm
-    "db4a393b-e706-473f-8cc3-ac003e579936",  # pa
-]
+
+# The user UUIDs are read from the UUID_USERS environment variable
+# (exposed from the UUID_USERS repository variable in GitHub Actions).
+# Accepted formats: JSON array (["uuid1", "uuid2"]) or comma-separated
+# list (uuid1,uuid2).
+def load_user_uuids():
+    raw = os.environ.get("UUID_USERS", "").strip()
+    if not raw:
+        sys.exit(
+            "UUID_USERS is not set. Set the UUID_USERS repository variable "
+            "(Settings > Secrets and variables > Variables) and expose it to "
+            "this script, e.g. UUID_USERS: ${{ vars.UUID_USERS }}."
+        )
+    try:
+        uuids = json.loads(raw)
+    except json.JSONDecodeError:
+        uuids = [u.strip() for u in raw.split(",")]
+    if isinstance(uuids, str):
+        uuids = [uuids.strip()]
+    if not isinstance(uuids, list) or not all(
+        isinstance(u, str) and u.strip() for u in uuids
+    ):
+        sys.exit(f"UUID_USERS must be a JSON array or comma-separated list of UUIDs, got: {raw!r}")
+    return [u.strip() for u in uuids]
+
+USER_UUIDS = load_user_uuids()
 OUTPUT_GEOJSON = "data.geojson"
 ANNOTATIONS_FILE = "annotations.json"
 

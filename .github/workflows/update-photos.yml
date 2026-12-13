@@ -28,6 +28,7 @@ jobs:
       - name: Run export script
         env:
           PANORAMAX_JWT: ${{ secrets.PANORAMAX_JWT }}
+          UUID_USERS: ${{ vars.UUID_USERS }}
         run: python panoramax_export.py
 
       - name: Commit updated GeoJSON
