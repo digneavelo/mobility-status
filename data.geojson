@@ -756,6 +756,24 @@
         "color": "orange",
         "category": "infrastructure"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.235127778,
+          44.093336111
+        ]
+      },
+      "properties": {
+        "id": "1d0b0668-3235-4d25-aea5-a5a0e549d909",
+        "sequence_title": "Plein d'arceaux pour les vélos",
+        "image_url": "https://panoramax.openstreetmap.fr/derivates/1d/0b/06/68/3235-4d25-aea5-a5a0e549d909/sd.jpg",
+        "user": "613aa622-7668-4814-8fa9-d5dac2b05ad2",
+        "color": "green",
+        "category": "parking"
+      }
     }
   ]
 }
