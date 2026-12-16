@@ -209,6 +209,11 @@
       "title": "On pourrait revoir l'utilité de ces barrières ...",
       "category": "infrastructure",
       "color": "orange"
+    },
+    "1d0b0668-3235-4d25-aea5-a5a0e549d909": {
+      "title": "Plein d'arceaux pour les vélos",
+      "category": "parking",
+      "color": "green"
     }
   },
   "ignored": ["4341cf4c-eac4-4ad7-9863-fb7a1195b9bb", "2b6d58c3-caed-4bea-acab-d706cd6be56b", "197e3f1f-a5f0-4481-a675-418254874146"]
